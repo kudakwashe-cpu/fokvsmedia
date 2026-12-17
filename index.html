@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOKVS — Digital Business Card</title>
+  <style>
+    :root {
+      --bg-page: #0b0b0d;
+      --card-black: #09090b;
+      --card-border: rgba(255, 255, 255, 0.14);
+      --ink-white: #ffffff;
+      --ink-muted: #d4d4d8;
+      --ink-phone: #71717a;
+      --accent-hover: #f4f4f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--ink-white);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 20px;
+      overflow-x: hidden;
+    }
+
+    .scene {
+      width: 100%;
+      max-width: 440px;
+      perspective: 1100px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.62 / 1;
+      min-height: 275px;
+      background-color: var(--card-black);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      box-shadow:
+        0 30px 72px rgba(0, 0, 0, 0.88),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .center-block {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) translateZ(24px);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .brand-name {
+      font-size: clamp(1.9rem, 6vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      text-indent: 0.24em;
+      color: var(--ink-white);
+      line-height: 1.05;
+      user-select: none;
+    }
+
+    .email-link {
+      color: var(--ink-muted);
+      text-decoration: none;
+      font-size: clamp(0.82rem, 2.7vw, 0.96rem);
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .email-link:hover,
+    .email-link:focus-visible {
+      color: var(--ink-white);
+      border-bottom-color: var(--ink-white);
+      outline: none;
+    }
+
+    .social-link {
+      margin-top: 2px;
+      color: var(--ink-white);
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-link:hover,
+    .social-link:focus-visible {
+      background-color: var(--accent-hover);
+      color: var(--card-black);
+      border-color: var(--accent-hover);
+      outline: none;
+    }
+
+    .phone-stack {
+      margin-left: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--ink-phone);
+      font-variant-numeric: tabular-nums;
+      transform: translateZ(18px);
+      transition: color 0.2s ease, transform 0.2s ease;
+      z-index: 2;
+    }
+
+    .phone-stack:hover,
+    .phone-stack:focus-visible {
+      color: #a1a1aa;
+      outline: none;
+    }
+
+    .phone-line {
+      font-size: clamp(0.85rem, 2.8vw, 1rem);
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.25;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .btn {
+      background: #141418;
+      color: var(--ink-white);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #222229;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .toast {
+      min-height: 20px;
+      font-size: 0.8rem;
+      color: #a1a1aa;
+      text-align: center;
+    }
+
+    @media (max-width: 400px) {
+      .card {
+        padding: 20px 18px;
+      }
+      .center-block {
+        position: static;
+        transform: translateZ(20px);
+        align-items: flex-start;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <section class="card" id="businessCard" aria-label="FOKVS Digital Business Card">
+      <div class="center-block">
+        <div class="brand-name">FOKVS</div>
+        <a class="email-link" href="mailto:fokvsmedia@gmail.com">fokvsmedia@gmail.com</a>
+        <a
+          class="social-link"
+          href="https://linktr.ee/fokvsmedia"
+          target="_blank"
+          rel="noopener noreferrer"
+        >fokvsmedia</a>
+      </div>
+
+      <a
+        class="phone-stack"
+        href="https://wa.me/263772676985"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Message FOKVS on WhatsApp at +263772676985"
+        title="Open WhatsApp chat (+263772676985)"
+      >
+        <span class="phone-line">772</span>
+        <span class="phone-line">676</span>
+        <span class="phone-line">985</span>
+      </a>
+    </section>
+  </main>
+
+  <div class="actions">
+    <button type="button" class="btn" id="copyEmailBtn">Copy Email</button>
+    <button type="button" class="btn" id="copyPhoneBtn">Copy Phone</button>
+    <button type="button" class="btn" id="downloadVcfBtn">Save Contact (.vcf)</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const card = document.getElementById("businessCard");
+      const toast = document.getElementById("toast");
+      const copyEmailBtn = document.getElementById("copyEmailBtn");
+      const copyPhoneBtn = document.getElementById("copyPhoneBtn");
+      const downloadVcfBtn = document.getElementById("downloadVcfBtn");
+
+      function showToast(message) {
+        toast.textContent = message;
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.textContent = "";
+        }, 2600);
+      }
+
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateY = x * 12;
+        const rotateX = -y * 12;
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      });
+
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(`${label} copied to clipboard.`);
+        } catch (_) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`${label} copied to clipboard.`);
+        }
+      }
+
+      copyEmailBtn.addEventListener("click", () => {
+        copyText("fokvsmedia@gmail.com", "Email");
+      });
+
+      copyPhoneBtn.addEventListener("click", () => {
+        copyText("+263772676985", "Phone number");
+      });
+
+      downloadVcfBtn.addEventListener("click", () => {
+        const vcard = [
+          "BEGIN:VCARD",
+          "VERSION:3.0",
+          "N:FOKVS;;;;",
+          "FN:FOKVS",
+          "ORG:FOKVS",
+          "EMAIL;TYPE=INTERNET:fokvsmedia@gmail.com",
+          "TEL;TYPE=CELL,VOICE:+263772676985",
+          "URL:https://linktr.ee/fokvsmedia",
+          "END:VCARD"
+        ].join("
+");
+
+        const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "FOKVS.vcf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Downloaded FOKVS.vcf contact card.");
+      });
+    })();
+  </script>
+</body>
+</html>
